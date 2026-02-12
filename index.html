@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Calo - 7 Day Delivery Analysis</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --calo-green: #0FA958;
+            --calo-green-light: #DFF5E9;
+            --calo-dark: #1A1A1A;
+            --calo-grey: #6F6F6F;
+            --calo-bg: #F7F9F7;
+            --radius: 14px;
+            --shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: var(--calo-bg);
+            color: var(--calo-dark);
+        }
+
+        .header {
+            background-color: var(--calo-green);
+            color: white;
+            padding: 32px 48px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .header img {
+            height: 64px;
+            border-radius: 10px;
+        }
+
+        .header-title {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .dashboard {
+            padding: 40px 48px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 28px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .kpi-title {
+            font-size: 15px;
+            color: var(--calo-grey);
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--calo-green);
+        }
+
+        .kpi-value.red {
+            color: #D9534F;
+        }
+
+        .kpi-sub {
+            font-size: 14px;
+            color: var(--calo-grey);
+        }
+
+        .content-section {
+            padding: 20px 48px 60px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: white;
+            padding: 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 32px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5e5e5;
+            text-align: center;
+        }
+
+        th {
+            background: var(--calo-green-light);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBhQIBxAQExMXFRYZFhgSFhIWGBAeHhUXIBkbFhYcHSggJB4qHh8WIjElJSkrLi4uGCAzODMsNygtLisBCgoKDg0OGxAQFy0fHx0tLi0tLS0tLS0tLS0tKy0tLS0tLS0rLS0tLS0tLS0tLS03LS0tLSstKy03Ny0tLS0rK//AABEIAJUAxgMBEQACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAAAQYEBQcDAv/EADkQAAIBAgQCBgULBQAAAAAAAAABAgMRBAUGEjFRITZxgbGyBxQyQaEiMzVCUmFjcoKRwRMVYpKi/8QAGgEBAAIDAQAAAAAAAAAAAAAAAAIDAQUGBP/EACURAQACAgEEAgIDAQAAAAAAAAABAgMRBAUSITETQTSBFDIzIv/aAAwDAQACEQMRAD8AyTzONAJAAAAAAAAAAAAAAAAAAAAAAAAIAAAAEgAAAAAAAAAAAAAAAAAAAAAAAEAAAACQAAAAAAAAAAAAAAAAAAAAAAACAAAABIAAAAAAAAAAAAAAAAAAAAAAABAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAgAAAASAAAAAAAAAAAAAAAAAAAAAAAAQAAAAJAAAAAa2zr6hkPL8aqX9R0au3ntdjOpW/BkiN6Y5jSqazAB6U8NXqrdRhNrnGMmhEJVx2t5iHzUpVKU9taMk+NpKSfxEsTWY8S+Qx6etPDYipDdTpza5qEmhpKuK1o28giBgSu7IzEM6mZ1VkVMBjKdPfUo1VHm4NIzMStnj3iN6Y5HSnUxPkB9gAABAAAAAkAAAAXDQuVUqkHmNZJ2laF/dbjItxx423PTuPWY75bihqfL62aeoRUva2qVvkt8jPfG3rry8U5Oxodc5XSw1SONoK25tStwb43ZG8PD1DBFPMKqVw1UeXStHUI0sgpv7W6X7yZfV0fBprDG4aD0g0duNpVkuMZJ9zT/khd4ep01aNKoVtTPh0XRqT09Htn5mXVjw6LhRWcG3O3x7ypz9vcoMIrxofK6EMH/cayTm7qLf1IoupHhvOn4KxTvlsst1LgMxx3qdJSv07W10StyMxeHoxcvHkv2KvrPK6WAxsa2HW2M79HuTRC8Nb1DBGO24V0rhrQAAAgAAAASAAAAOh6F+gv1z8S6np0PTv8FGo11hc1Vdq6jUu1ztMr+2li/Zl22+o9RUs3wccPCnKLU1K8trM2s9XK5sZq60rxDbwVjy6bWqLKtPQv0bVSj/1FMvdJM/Hga7X9HflkKy+rNLukmYv6UdSrM44soZS0Do+jOrse2fmZdX06Lhfjx+3OXx7ylz9vcoCLpGluq0OyfmkXV9Oj4n48ftTtI9YKPf5JEK+2p4X+8N96RPmqP5peCJ3e3qv9YUopab7AwAAIAAAAEgAAADoWhfoL9c/Eup6dD0/xhUGum8TJJXblLxKvto8kbu+Z0qlNXnGSX3xkjEozW1fcPXL6PrGPp0ec4r4mYhPDXvvEL5raFeplEaOHhKTc17KbtZNl1m95sT2REPbUUHidLScl07Iy7LWZi3pnlVmePMObFLm3R9GdXY9s/My6vp0XC/Hj9ucvj3lTn7e5QYRdI0t1Wh2T80i6vp0fE/Gj9qdpHrBR7/JIhT21PC/3hvvSJ81R/NLwRO729V/rClFLTfYGAABAAAAAkAAAAdC0I08jaX25l1PToOn+cKp5dhK61JGk4O8a13dcEpXuQrE7a7Hiv8AP5hZvSA0srpx/EXlkTyenu6nqMcQrekaKr6gpp+7dL9kQpDXcCsWzRK651n+GyerGlXjOTkm1tSZObabrPyq4Z1L3o4innWSOpSTSnCS6eK4olvcJxeMuKZhys8+nL3jUujaM6ux7Z+Zl9PTouFMfA526U7+zLjykU+WhtjvufCGmnZpoK9THt0XSS36ZhGPT0SXxZbSPDoeJ54+oVTSeHrLUVOM4NbXLddez8iRCsTtreHjvHJ3MNz6Q2lSox/ym/gSyS9PVp1FYUsqhpvuZAAACAAAABIAAAA3GnM8nk9d7k5U5e0lxT5onWdPbw+X8PiVuersnUN+935KMr+BPvhtf5+H2puoM5qZxit9tsI32R/l/eyFrbajlcn5p09tK5jhcsx0sRi2+mFltV/rCsp8HNTFbcvjU+Z0c0zFVsO3tUFHpVveYvKPNzVzX3Da6Y1Dg8uyz1fFbk90mrJvoZOttQ9fE5lMdO2VYxbpzxc5Ub7XKTV+TZVMtXkmJstem9R5fluUxw+Jc1JOV7Rf2mWUs23E5mPHj1LZvWGUfif6MlOSHo/n4JUzPsXRx2bTxGHvtduKs+iJXM7aflZK3v8A8s3TOoJZTJ0a6bpt36OMXzRmttLuHy/h8W9LRLV2URp71KTfJQld/As74bKefhjzCk53mlTNsZ/XmrLhGPHaiq07afk5/mlgGHngMMAACAAAABIAAAAAAyBgAAAAAAAAAAAAAAAAQAAAAJAAAAAAAAAAAAAAAAAAAAAAAAIAAAAEgAAAAAAAAAAAAAAAAAAAAAAAEAAAACQAAAAAAAAAAAAAAAAAAAAAAACAAAABIAAAAAAAAAAAAAAAAAAAAAAABAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAgAAAASAAAAAAAAAAAAAAAAAAAAAAAAQAA/9k=" />
+
+        <div class="header-title">CALO – 7 Day Delivery Analysis</div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="dashboard">
+
+        <div class="kpi-card">
+            <div class="kpi-title">Weekend Deliveries % (Dec)</div>
+            <div class="kpi-value">25.39%</div>
+            <div class="kpi-sub">December Total</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Weekend Deliveries % (Jan)</div>
+            <div class="kpi-value">23.55%</div>
+            <div class="kpi-sub">January Total</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Friday % vs Weekday Avg (Dec)</div>
+            <div class="kpi-value">15.41%</div>
+            <div class="kpi-sub">December Fridays</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Friday % vs Weekday Avg (Jan)</div>
+            <div class="kpi-value">14.64%</div>
+            <div class="kpi-sub">January Fridays</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Saturday % vs Weekday Avg (Dec)</div>
+            <div class="kpi-value">35.37%</div>
+            <div class="kpi-sub">December Saturdays</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Saturday % vs Weekday Avg (Jan)</div>
+            <div class="kpi-value">32.46%</div>
+            <div class="kpi-sub">January Saturdays</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">MoM Weekend Change</div>
+            <div class="kpi-value red">▼ -7.3%</div>
+            <div class="kpi-sub">Dec → Jan</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">MoM Friday Change</div>
+            <div class="kpi-value red">▼ -5.0%</div>
+            <div class="kpi-sub">Dec → Jan</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">MoM Saturday Change</div>
+            <div class="kpi-value red">▼ -8.2%</div>
+            <div class="kpi-sub">Dec → Jan</div>
+        </div>
+
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-section">
+
+        <div class="section-title">Data Analyst Summary</div>
+        <div class="card">
+            <p>
+                Weekend delivery performance softened month-over-month, with total weekend volume dropping from 
+                <strong>25.39%</strong> of weekday levels in December to <strong>23.55%</strong> in January. 
+                Friday and Saturday both saw declines,Friday experiencing <strong>-5%</strong> dip and Saturday experiencing the steepest drop at 
+                <strong>-8.2%</strong>. Weekday averages also fell (111,545 → 92,168), indicating a broader 
+                demand contraction. December had 5 weeks versus January’s 4, but percentage normalization confirms 
+                a genuine performance dip.
+            </p>
+        </div>
+
+        <div class="section-title">Charts</div>
+
+        <div class="card">
+            <canvas id="weekendChart"></canvas>
+        </div>
+
+        <div class="card">
+            <canvas id="frisatChart"></canvas>
+        </div>
+
+        <div class="section-title">Raw Data Tables</div>
+
+        <div class="card">
+            <h3>December 2025</h3>
+            <table>
+                <tr>
+                   <th>Week</th><th>Friday (7th day)</th><th>Saturday (6th day)</th><th>Weekend Avg (2 days)</th><th>Weekday Avg (5 days)</th><th>% Fri vs WD</th><th>% Sat vs WD</th><th>% Weekend vs WD</th>
+                </tr>
+                <tr><td>W1</td><td>4019</td><td>9047</td><td>6533</td><td>24285</td><td>16.55%</td><td>37.25%</td><td>26.90%</td></tr>
+                <tr><td>W2</td><td>3650</td><td>8467</td><td>6059</td><td>24710</td><td>14.77%</td><td>34.27%</td><td>24.52%</td></tr>
+                <tr><td>W3</td><td>3319</td><td>8031</td><td>5675</td><td>22483</td><td>14.76%</td><td>35.72%</td><td>25.24%</td></tr>
+                <tr><td>W4</td><td>3116</td><td>6915</td><td>5016</td><td>20967</td><td>14.86%</td><td>32.98%</td><td>23.92%</td></tr>
+                <tr><td>W5</td><td>3085</td><td>6998</td><td>5042</td><td>19100</td><td>16.15%</td><td>36.64%</td><td>26.40%</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>January 2026</h3>
+            <table>
+                <tr>
+                   <th>Week</th><th>Friday (7th day)</th><th>Saturday (6th day)</th><th>Weekend Avg (2 days)</th><th>Weekday Avg (5 days)</th><th>% Fri vs WD</th><th>% Sat vs WD</th><th>% Weekend vs WD</th>
+                </tr>
+                <tr><td>W1</td><td>3327</td><td>7406</td><td>5367</td><td>22380</td><td>14.87%</td><td>33.09%</td><td>23.98%</td></tr>
+                <tr><td>W2</td><td>3340</td><td>7360</td><td>5350</td><td>22940</td><td>14.56%</td><td>32.08%</td><td>23.32%</td></tr>
+                <tr><td>W3</td><td>3453</td><td>7606</td><td>5530</td><td>23663</td><td>14.59%</td><td>32.14%</td><td>23.37%</td></tr>
+                <tr><td>W4</td><td>3371</td><td>7544</td><td>5458</td><td>23185</td><td>14.54%</td><td>32.54%</td><td>23.54%</td></tr>
+
+
+
+
+ <!-- CHART SCRIPTS -->
+    <script>
+        window.onload = function () {
+
+            // Weekend Chart
+            const weekendCtx = document.getElementById('weekendChart').getContext('2d');
+            new Chart(weekendCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['December', 'January'],
+                    datasets: [{
+                        label: 'Weekend % vs Weekdays',
+                        data: [25.39, 23.55],
+                        backgroundColor: ['#0FA958', '#D9534F']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Friday/Saturday Chart
+            const frisatCtx = document.getElementById('frisatChart').getContext('2d');
+            new Chart(frisatCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Fri Dec', 'Fri Jan', 'Sat Dec', 'Sat Jan'],
+                    datasets: [{
+                        label: 'Delivery % vs Weekday Avg',
+                        data: [15.41, 14.64, 35.37, 32.46],
+                        borderColor: '#0FA958',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+        };
+    </script>
+
+</body>
+</html>
